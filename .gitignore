@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+*.jsonl
+!tests/fixtures/*.jsonl
+.DS_Store
+.env
+.env.*
+.pytest_cache/
+*.log

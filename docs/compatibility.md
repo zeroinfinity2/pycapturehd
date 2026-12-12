@@ -1,0 +1,21 @@
+# Compatibility and validation
+
+| Device | Hardware | Firmware | Status |
+|---|---|---|---|
+| Crestron CAPTURE-HD-PRO | 0001 | 1.001.0019 | v0.1.0 live-tested on macOS |
+| CAPTURE-HD (non-PRO) | Unknown | Unknown | Not tested |
+| Other firmware, hardware or Crestron devices | Unknown | Unknown | Not tested |
+
+Python 3.10+ is the declared minimum; the original suite ran on Python 3.13 and passed on the maintainer's Mac. The candidate is a small revision of that baseline; rerun the smoke test before publishing. Earlier standalone probes ran on Windows and macOS. Raspberry Pi/Linux hardware compatibility is expected but not demonstrated by a live recorder session.
+
+## Hardware evidence
+
+The v0.1.0 client synchronized 162 joins, switched RECORD/STREAM and back, completed record (15.52 s), pause (0.87 s), resume (1.19 s), stop (12.58 s), and stream start (10.06 s). Stream stop was confirmed in the final idle snapshot; its separate duration was not printed. RTSP URL feedback and active state were reported. Recorded media integrity and actual RTSP playback using this version were not independently checked. The network cable test invalidated the cache and then recovered 162 joins in generation 2. Local VGA/HDMI changes appeared in A881 and A870 and in discovery logs. Earlier scripts confirmed the configuration and audio join writes documented in the join map; not every setting was retested through the packaged library.
+
+## Device-side format coupling
+
+During a stream-start/stop sequence with A2149=6 (1080p10), A613 changed from 3 (720p24) to 1 (1080p24), and A872 from 3 to 4. The new A613 value persisted after returning to RECORD. This is an observed device-side change, not a proven causal rule or complete compatibility matrix. Re-read recording settings after streaming or mode transitions and explicitly restore preferences while idle if necessary. The library does not automatically restore formats or infer constraints. A104 can retain the last elapsed timer when idle; do not use it alone to infer active capture.
+
+## Limits
+
+Plaintext TCP, fixed IP ID 03; use an authorized device on a trusted LAN. No TLS, general CIP support, unknown join writes, callbacks, metering, PIP, serial writes, playback or file verification. Configuration and audio restrictions remain in place. Feedback is not independent evidence of actual signal routing or encoded media quality.
