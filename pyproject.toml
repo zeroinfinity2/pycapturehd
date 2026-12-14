@@ -7,6 +7,7 @@ name = "pycapturehd"
 dynamic = ["version"]
 description = "Experimental controller for Crestron CAPTURE-HD-PRO recorders: record and stream gameplay from your own computer"
 readme = "README.md"
+authors = [{ name = "zeroinfinity2" }]
 requires-python = ">=3.10"
 dependencies = []
 license = "MIT"
