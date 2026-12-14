@@ -1,0 +1,60 @@
+name: Publish to PyPI
+
+# Publishes with PyPI trusted publishing (OIDC): no API token is stored anywhere.
+# PyPI must list this repository, workflow file (publish.yml) and environment (pypi)
+# as a trusted publisher for the pycapturehd project.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to publish; must match pycapturehd.__version__ (e.g. 0.1.2)
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install build twine
+      - run: python -m unittest discover -s tests -v
+        env:
+          PYTHONPATH: src
+      - run: python -m build
+      - run: python -m twine check --strict dist/*
+      - name: Check built version matches the release
+        env:
+          EXPECTED: ${{ github.event_name == 'release' && github.ref_name || inputs.version }}
+        run: |
+          expected="${EXPECTED#v}"
+          if [ ! -f "dist/pycapturehd-${expected}.tar.gz" ]; then
+            echo "::error::Built package does not match version ${expected}:"
+            ls dist
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/pycapturehd
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
