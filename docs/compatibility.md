@@ -2,7 +2,7 @@
 
 | Device | Hardware | Firmware | Status |
 |---|---|---|---|
-| Crestron CAPTURE-HD-PRO | 0001 | 1.001.0019 | v0.1.0 live-tested on macOS |
+| Crestron CAPTURE-HD-PRO | 0001 | 1.001.0019 | v0.1.0 live-tested on macOS; v0.1.2 read-only smoke test passed |
 | CAPTURE-HD (non-PRO) | Unknown | Unknown | Not tested |
 | Other firmware, hardware or Crestron devices | Unknown | Unknown | Not tested |
 
@@ -11,6 +11,8 @@ Python 3.10+ is the declared minimum. The offline test suite passed on Python 3.
 ## Hardware evidence
 
 The v0.1.0 client synchronized 162 joins, switched RECORD/STREAM and back, completed record (15.52 s), pause (0.87 s), resume (1.19 s), stop (12.58 s), and stream start (10.06 s). Stream stop was confirmed in the final idle snapshot; its separate duration was not printed. RTSP URL feedback and active state were reported. Recorded media integrity and actual RTSP playback using this version were not independently checked. The network cable test invalidated the cache and then recovered 162 joins in generation 2. Local VGA/HDMI changes appeared in A881 and A870 and in discovery logs. Earlier scripts confirmed the configuration and audio join writes documented in the join map; not every setting was retested through the packaged library.
+
+The v0.1.2 read-only smoke test (2026-12-13, without `--test-mode`) connected and synchronized 162 joins with the recorder idle in STREAM mode. Idle detection held with status text `' '` and an empty stream URL; A104 retained a stale timer value (13) while idle. Storage, audio readback (volume 0) and enum settings were reported, and the 10-second monitoring window stayed connected. No writes were sent, so mode switching and transport commands were not exercised on hardware in this run.
 
 ## Device-side format coupling
 

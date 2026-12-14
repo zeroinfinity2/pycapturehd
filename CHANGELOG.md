@@ -9,6 +9,7 @@ First release published to PyPI (`pip install pycapturehd`).
 - Leaving a `with CaptureHD(...)` block because of an exception no longer replaces that exception if the receiver is slow to shut down.
 - `CaptureHD` rejects an invalid `port` immediately with `ValueError`.
 - `capturehd-discover` writes a new timestamped log by default, reports an existing log file or Ctrl+C with a message instead of a traceback, restores the library's log level on exit and shows the mode by name.
+- Smoke test prints enum settings by name (`AUTO`, `HD_1080P10`) instead of bare numbers.
 - Version is defined once in `pycapturehd.__version__`; a test checks it against this changelog.
 - CI covers Python 3.10, 3.13, 3.14 and 3.15 and checks the built package. Package metadata lists Python 3.14 and 3.15.
 - No protocol, write allowlist or command retry changes.

@@ -12,8 +12,10 @@ def main():
         print('Connected:',s.fresh,'joins:',len(s.joins),'mode:',s.mode.name if s.mode is not None else None)
         print('Idle:',s.idle,'Status:',repr(s.status_message),'Timer:',s.elapsed_seconds)
         print('Storage:',s.storage,'Audio:',s.audio,'URL:',s.stream_url)
-        print('Video input:',d.get_setting('video_input'))
-        print('Streaming format:',d.get_setting('streaming_format'))
+        # IntEnum prints as a bare number on Python 3.11+, so show the name when known.
+        def label(v): return getattr(v,'name',v)
+        print('Video input:',label(d.get_setting('video_input')))
+        print('Streaming format:',label(d.get_setting('streaming_format')))
         d.drain_events()
         if a.test_mode:
             if not s.idle: raise SystemExit('Must be idle for mode test')
