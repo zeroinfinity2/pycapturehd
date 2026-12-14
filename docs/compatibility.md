@@ -6,7 +6,7 @@
 | CAPTURE-HD (non-PRO) | Unknown | Unknown | Not tested |
 | Other firmware, hardware or Crestron devices | Unknown | Unknown | Not tested |
 
-Python 3.10+ is the declared minimum; the original suite ran on Python 3.13 and passed on the maintainer's Mac. The candidate is a small revision of that baseline; rerun the smoke test before publishing. Earlier standalone probes ran on Windows and macOS. Raspberry Pi/Linux hardware compatibility is expected but not demonstrated by a live recorder session.
+Python 3.10+ is the declared minimum. The offline test suite passed on Python 3.13 on macOS and on Python 3.11 and 3.15 on Windows; CI runs it on Linux, macOS and Windows with Python 3.10, 3.13, 3.14 and 3.15. Releases after v0.1.0 are small revisions of the hardware-tested baseline; rerun the smoke test against a recorder before publishing. Earlier standalone probes ran on Windows and macOS. Raspberry Pi/Linux hardware compatibility is expected but not demonstrated by a live recorder session.
 
 ## Hardware evidence
 

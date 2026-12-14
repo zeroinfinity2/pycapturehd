@@ -4,23 +4,27 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pycapturehd"
-version = "0.1.1"
-description = "Experimental Python client for Crestron CAPTURE-HD-PRO recorders"
+dynamic = ["version"]
+description = "Experimental controller for Crestron CAPTURE-HD-PRO recorders: record and stream gameplay from your own computer"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []
 license = "MIT"
 license-files = ["LICENSE", "LICENSE.pycrestron-cip", "NOTICE.md"]
-keywords = ["crestron", "cip", "capture-hd", "av-control", "recording", "streaming"]
+keywords = ["crestron", "cip", "capture-hd", "av-control", "recording", "streaming", "retro-gaming", "gameplay-capture"]
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Developers",
+    "Intended Audience :: End Users/Desktop",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Games/Entertainment",
     "Topic :: Multimedia :: Video :: Capture",
 ]
 
@@ -33,3 +37,6 @@ capturehd-discover = "pycapturehd.discovery:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.dynamic]
+version = {attr = "pycapturehd.__version__"}

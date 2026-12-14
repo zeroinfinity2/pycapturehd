@@ -1,4 +1,6 @@
+import re
 import unittest
+from pathlib import Path
 from pycapturehd import CaptureHD, CommandResult, Snapshot, __version__
 from pycapturehd import protocol as p
 
@@ -26,5 +28,8 @@ class ReleaseTest(unittest.TestCase):
         for raw in ('', None, 'other'):
             self.assertEqual(Snapshot.create(1, True, {('s',2149):raw}).stream_url, raw)
 
-    def test_version(self):
-        self.assertEqual(__version__, '0.1.1')
+    def test_version_matches_changelog(self):
+        # The newest changelog heading must name the version being released.
+        changelog = (Path(__file__).parent.parent / 'CHANGELOG.md').read_text(encoding='utf-8')
+        newest = re.search(r'^## (\S+)', changelog, re.M).group(1)
+        self.assertEqual(newest, __version__)

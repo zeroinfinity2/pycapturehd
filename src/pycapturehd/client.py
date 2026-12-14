@@ -34,6 +34,8 @@ class CaptureHD:
     def __init__(self, host: str, *, port: int = 41794, auto_reconnect: bool = True, connect_timeout: float = 20, command_timeout: float = 35):
         if not math.isfinite(connect_timeout) or not math.isfinite(command_timeout) or min(connect_timeout,command_timeout) <= 0:
             raise ValueError('Timeouts must be finite and positive')
+        if type(port) is not int or not 1 <= port <= 65535:
+            raise ValueError('Port must be an integer from 1 to 65535')
         self.host, self.port = host, port
         self.auto_reconnect, self.connect_timeout, self.command_timeout = auto_reconnect, connect_timeout, command_timeout
         self._cv = threading.Condition(threading.RLock())
@@ -55,25 +57,36 @@ class CaptureHD:
     def __enter__(self):
         self.connect()
         return self
-    def __exit__(self, *exc): self.close()
+    def __exit__(self, exc_type, exc, tb):
+        try: self.close()
+        except ConnectionLost:
+            if exc_type is None: raise
+            # Do not mask the exception raised inside the with-block.
+            log.warning('Receiver did not shut down while handling %s', exc_type.__name__)
 
     def connect(self):
         """Start receiver and wait for required initial joins and a heartbeat."""
         with self._lifecycle:
-            with self._cv:
-                if not self._worker or not self._worker.is_alive():
-                    self._stop.clear()
-                    self._error = None
-                    self._worker = threading.Thread(target=self._run, name='capturehd-receiver', daemon=True)
-                    self._worker.start()
-                deadline = time.monotonic() + self.connect_timeout
-                while not self._fresh():
-                    remaining = deadline-time.monotonic()
-                    if remaining <= 0 or not self._worker.is_alive() or self._stop.is_set():
-                        break
-                    self._cv.wait(min(remaining, .25))
-                if self._fresh(): return self
-                error = self._error
+            started = False
+            try:
+                with self._cv:
+                    if not self._worker or not self._worker.is_alive():
+                        self._stop.clear()
+                        self._error = None
+                        self._worker = threading.Thread(target=self._run, name='capturehd-receiver', daemon=True)
+                        self._worker.start(); started = True
+                    deadline = time.monotonic() + self.connect_timeout
+                    while not self._fresh():
+                        remaining = deadline-time.monotonic()
+                        if remaining <= 0 or not self._worker.is_alive() or self._stop.is_set():
+                            break
+                        self._cv.wait(min(remaining, .25))
+                    if self._fresh(): return self
+                    error = self._error
+            except BaseException:
+                # Interrupted (e.g. Ctrl+C): do not leave a receiver we started reconnecting in the background.
+                if started: self._close_worker()
+                raise
             self._close_worker()
             raise NotReady(f'No initial snapshot and heartbeat from {self.host}: {error or "timeout"}')
 

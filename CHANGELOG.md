@@ -1,6 +1,19 @@
 # Changelog
 
-## 0.1.1 — Initial public release candidate
+## 0.1.2 — 2026-12-13
+
+First release published to PyPI (`pip install pycapturehd`).
+
+- Rewrite the README for retro gaming hobbyists: plain-language setup, copy-paste recipes for recording and for streaming into OBS or VLC, a settings table and troubleshooting guide. Developer detail moved to the API reference.
+- `connect()` interrupted by Ctrl+C or another exception now shuts down the receiver it started, instead of leaving it reconnecting in the background.
+- Leaving a `with CaptureHD(...)` block because of an exception no longer replaces that exception if the receiver is slow to shut down.
+- `CaptureHD` rejects an invalid `port` immediately with `ValueError`.
+- `capturehd-discover` writes a new timestamped log by default, reports an existing log file or Ctrl+C with a message instead of a traceback, restores the library's log level on exit and shows the mode by name.
+- Version is defined once in `pycapturehd.__version__`; a test checks it against this changelog.
+- CI covers Python 3.10, 3.13, 3.14 and 3.15 and checks the built package. Package metadata lists Python 3.14 and 3.15.
+- No protocol, write allowlist or command retry changes.
+
+## 0.1.1 — Public source snapshot (not published as a package)
 
 - Compact command result representation; the full immutable snapshot remains accessible.
 - Normalize a literal escaped RTSP scheme separator in the public URL accessor if encountered, while preserving raw serial feedback. Earlier hardware packet captures contained ordinary `rtsp://` URLs; escaping in pasted terminal output is not proof of a device or decoder defect.
