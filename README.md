@@ -78,6 +78,7 @@ with CaptureHD(RECORDER) as recorder:
 
     recorder.record()
     input("Recording! Press Enter to stop... ")
+    recorder.connect()  # waits if the network dropped and is reconnecting
     recorder.stop()
     print("Saved. Free space (MB):", recorder.storage.free_mb)
 ```
@@ -101,6 +102,7 @@ with CaptureHD(RECORDER) as recorder:
     recorder.start_stream()
     print("Stream address:", recorder.stream_url)
     input("Streaming! Press Enter to stop... ")
+    recorder.connect()  # waits if the network dropped and is reconnecting
     recorder.stop_stream()
 ```
 
@@ -138,7 +140,7 @@ Higher bitrates mean better quality but bigger files and more network traffic. T
 |---|---|---|
 | `NotReady` | The recorder didn't answer in time. | Check the IP address, the cable and that the recorder is on. Close any other Crestron software or touchscreen connected to it, then try again. |
 | `InvalidState` | The recorder wasn't in the right state, for example changing a setting while recording, or starting a stream in record mode. Nothing was sent. | Stop what's running, or switch mode first. |
-| `CommandUncertain` | A command was sent but the recorder never confirmed it, often because the network dropped. | Look at the recorder itself to see what it's doing before trying again. pycapturehd never repeats a command automatically. |
+| `CommandUncertain` | A command was sent but the recorder never confirmed it, often because the network dropped. | Look at the recorder itself to see what it's doing. Then call `recorder.acknowledge_uncertain()`, or start a new script, before trying again; until then every command is refused. pycapturehd never repeats a command automatically. |
 | `ValueError` | That choice isn't on the supported list. | Check the spelling against the table above. |
 
 ## Play it safe

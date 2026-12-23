@@ -159,7 +159,7 @@ class CaptureHD:
         while not self._stop.is_set():
             try:
                 self._session()
-            except (OSError, ConnectionLost) as exc:
+            except (OSError, UnicodeError, ConnectionLost) as exc:  # UnicodeError: malformed host name
                 with self._cv: self._error = str(exc)
                 log.debug('Session ended: %s', exc)
             finally:
@@ -182,7 +182,9 @@ class CaptureHD:
                 while not self._stop.is_set():
                     now = time.monotonic()
                     with self._cv:
-                        if not self._ready and now-start > 15: raise ConnectionLost('Handshake or snapshot timeout')
+                        if not self._ready and now-start > 15:
+                            missing = sorted(REQUIRED-self._joins.keys()) if self._joins else []
+                            raise ConnectionLost('Handshake or snapshot timeout' + (f'; recorder never reported {", ".join(f"{k.upper()}{j}" for k,j in missing)}' if missing else ''))
                         if self._ready and not self._fresh(): raise ConnectionLost('Heartbeat or receive timeout')
                         if now >= next_hb:
                             self._send(p.HEARTBEAT); next_hb = now+5
@@ -278,7 +280,6 @@ class CaptureHD:
             if isinstance(value,str):
                 key = value.strip().upper().replace('-','_')
                 if key and key[0].isdigit(): key = 'HD_'+key
-                if enum.__name__=='H264Profile' and key=='BASE': key='BASELINE'
                 try: value=enum[key]
                 except KeyError: raise ValueError(f'Invalid {name}: {value!r}') from None
             if type(value) is not int and not isinstance(value,enum): raise ValueError(f'Invalid {name}: {value!r}')

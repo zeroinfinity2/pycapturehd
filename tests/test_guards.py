@@ -4,7 +4,7 @@ import socket
 import tempfile
 import unittest
 from pathlib import Path
-from pycapturehd import CaptureHD, ConnectionLost, RecordingFormat, H264Profile, FileType
+from pycapturehd import CaptureHD, ConnectionLost, NotReady, RecordingFormat, H264Profile, FileType
 from pycapturehd.discovery import main as discover
 
 def unused_port():
@@ -15,6 +15,9 @@ class GuardTest(unittest.TestCase):
     def test_invalid_port_rejected_at_construction(self):
         for port in (0, 65536, '41794', 41794.0, True):
             with self.subTest(port=port), self.assertRaises(ValueError): CaptureHD('192.0.2.1', port=port)
+
+    def test_malformed_host_reports_reason(self):
+        with self.assertRaisesRegex(NotReady, 'idna'): CaptureHD('192.168..50', connect_timeout=1).connect()
 
     def test_interrupted_connect_stops_receiver(self):
         d = CaptureHD('127.0.0.1', port=unused_port(), connect_timeout=5)
