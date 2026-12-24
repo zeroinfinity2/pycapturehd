@@ -135,6 +135,12 @@ class CaptureHD:
     @property
     def is_streaming(self): return self.snapshot.is_streaming
     @property
+    def last_received(self):
+        """time.monotonic() of the last bytes received on this connection, or None.
+
+        Any bytes count, heartbeat replies included: a sign of traffic, not a confirmed state."""
+        with self._cv: return self._last_rx
+    @property
     def uncertain(self):
         with self._cv: return self._uncertain
     def acknowledge_uncertain(self):
@@ -164,7 +170,7 @@ class CaptureHD:
                 log.debug('Session ended: %s', exc)
             finally:
                 with self._cv:
-                    self._ready = False; self._sock = None
+                    self._ready = False; self._sock = None; self._last_rx = None
                     self._cv.notify_all()
             if not self.auto_reconnect: return
             if self._stop.wait(2): return

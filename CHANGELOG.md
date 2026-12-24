@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- New read-only property `last_received`: the `time.monotonic()` of the last bytes received on the current connection, heartbeat replies included, or `None`.
+
 ## 0.1.2 — 2026-12-13
 
 First release published to PyPI (`pip install pycapturehd`).

@@ -94,3 +94,19 @@ class ClientTest(unittest.TestCase):
             d.acknowledge_uncertain(); self.assertFalse(d.uncertain)
         finally: d.close(); m.close()
         self.assertFalse(d.connected); self.assertFalse(m.errors)
+
+    def test_last_received_follows_the_connection(self):
+        m=MockRecorder(); d=CaptureHD('127.0.0.1',port=m.port,connect_timeout=10,command_timeout=2)
+        def wait(condition):
+            deadline=time.monotonic()+12
+            while time.monotonic()<deadline and not condition(): time.sleep(.02)
+            self.assertTrue(condition())
+        try:
+            self.assertIsNone(d.last_received)
+            start=time.monotonic(); d.connect(); first=d.last_received
+            self.assertGreaterEqual(first,start); self.assertLessEqual(first,time.monotonic())
+            time.sleep(.05); d.set_video_input('vga'); self.assertGreater(d.last_received,first)
+            m.drop.set(); wait(lambda: d.last_received is None)
+            wait(lambda: d.last_received is not None)
+        finally: d.close(); m.close()
+        self.assertIsNone(d.last_received); self.assertFalse(m.errors)
