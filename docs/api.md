@@ -22,6 +22,7 @@ The receiver thread maintains the heartbeat and a cache of typed joins; properti
 | Property / method | Meaning |
 |---|---|
 | `connected`, `snapshot.fresh` | Current synchronized session is fresh |
+| `last_received` | `time.monotonic()` of the last bytes received on this connection, or `None`; any bytes count, heartbeat replies included, so it shows traffic, not a confirmed state |
 | `snapshot.generation` | Session counter (increments on connection) |
 | `snapshot.joins` | Immutable typed join mapping, keyed by `(kind, number)` |
 | `snapshot.get(kind, join)`, `.a(join)`, `.d(join)`, `.s(join)` | Raw value or None |
