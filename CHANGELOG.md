@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 — 2026-12-25
 
 - New read-only property `last_received`: the `time.monotonic()` of the last bytes received on the current connection, heartbeat replies included, or `None`.
 - The README's recipes call `connect()` before `stop()` and `stop_stream()`, so a recording can be stopped after a short network drop.

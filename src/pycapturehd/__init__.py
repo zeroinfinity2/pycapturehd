@@ -4,4 +4,4 @@ from .models import (Mode, VideoInput, CameraInput, AudioInput, RecordingFormat,
                      StreamingFormat, FileType, H264Profile, Snapshot, AudioState,
                      AudioChannel, StorageState)
 from .exceptions import CaptureHDError, ConnectionLost, NotReady, InvalidState, CommandUncertain
-__version__ = '0.1.2'  # single source; pyproject.toml reads it
+__version__ = '0.2.0'  # single source; pyproject.toml reads it
