@@ -39,6 +39,7 @@ class H264Profile(IntEnum):
     HIGH = 0
     MAIN = 1
     BASELINE = 2
+    BASE = 2  # alias
 
 def decode_db(raw: int) -> float:
     if type(raw) is not int or not 0 <= raw <= 65535:
