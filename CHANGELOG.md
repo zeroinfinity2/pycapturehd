@@ -3,6 +3,10 @@
 ## Unreleased
 
 - New read-only property `last_received`: the `time.monotonic()` of the last bytes received on the current connection, heartbeat replies included, or `None`.
+- The README's recipes call `connect()` before `stop()` and `stop_stream()`, so a recording can be stopped after a short network drop.
+- A connection that never completes now names the joins the recorder did not report.
+- A malformed host name gives its real reason instead of a timeout.
+- `H264Profile.BASE` is an alias of `BASELINE`.
 
 ## 0.1.2 — 2026-12-13
 
